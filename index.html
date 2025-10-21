@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traffic Light Car Game</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 50px;
+            background-color: #f0f0f0;
+        }
+
+        #game-area {
+            width: 90%;
+            max-width: 600px;
+            height: 100px;
+            background-color: #333;
+            border-radius: 10px;
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        #car {
+            width: 80px;
+            height: 40px;
+            background-image: url('./yellow-isolated-car.zip');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            position: absolute;
+            left: 0;
+            top: 30px;
+            background-color:#f0f0f0;
+            border-radius: 5px;
+            transition: background-color 0.2s; /* Smooth color change */
+        }
+
+        #signal {
+            font-size: 24px;
+            font-weight: bold;
+            padding: 10px 20px;
+            border-radius: 5px;
+            color: white;
+            margin-bottom: 20px;
+            width: 100px;
+            text-align: center;
+        }
+
+        #signal.start {
+            background-color: green;
+        }
+
+        #signal.stop {
+            background-color: red;
+        }
+
+        #message {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🚦 Traffic Light Game 🚗</h1>
+
+    <div id="signal" class="stop">STOP</div>
+
+    <div id="game-area">
+        <div id="car"></div>
+    </div>
+
+    <button id="move-btn">Move Car</button>
+
+    <div id="message"></div>
+
+    <script>
+        const car = document.getElementById('car');
+        const signal = document.getElementById('signal');
+        const moveButton = document.getElementById('move-btn');
+        const message = document.getElementById('message');
+        const trackWidth = document.getElementById('game-area').offsetWidth;
+        
+        let carPosition = 0;
+        let isMoving = false;
+        let gameActive = true;
+        const MOVE_STEP = 15; 
+
+        function toggleSignal() {
+            if (!gameActive) return;
+
+            if (signal.textContent === 'STOP') {
+                signal.textContent = 'START';
+                signal.className = 'start';
+            } else {
+                signal.textContent = 'STOP';
+                signal.className = 'stop';
+            }
+
+            message.textContent = '';
+        }
+        
+        function moveCar() {
+            if (!gameActive) return;
+
+            const isStart = signal.textContent === 'START';
+
+            if (isStart) {
+                carPosition += MOVE_STEP;
+                car.style.left = carPosition + 'px';
+                
+                if (carPosition + car.offsetWidth >= trackWidth) {
+                    message.textContent = "🏆 You Won! Car reached the finish line!";
+                    gameActive = false;
+                    moveButton.disabled = true;
+                }
+
+            } else {
+                message.textContent = "💥 Game Over! You moved on a STOP signal!";
+                gameActive = false;
+                moveButton.disabled = true;
+                car.style.backgroundColor = 'black';
+            }
+        }
+
+        moveButton.addEventListener('click', moveCar);
+        setInterval(toggleSignal, 3000);
+
+    </script>
+</body>
+</html>
